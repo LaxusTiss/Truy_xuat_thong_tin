@@ -1,0 +1,6 @@
+﻿faiss-cpu
+datasets
+numpy
+pandas
+sentence-transformers
+torch
