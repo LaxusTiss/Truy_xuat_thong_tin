@@ -13,12 +13,16 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from config import TOP_K
 from src.index import load_index
-from src.search import search
+from src.search import TERM_ANALYZERS, search
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--k", type=int, default=TOP_K, help="K for Recall@K")
+    parser.add_argument(
+        "--analyzer", choices=TERM_ANALYZERS, default="syllable",
+        help="BM25 term analysis: syllable, word, or hybrid",
+    )
     parser.add_argument("--questions", type=Path, default=Path(__file__).with_name("questions.json"))
     args = parser.parse_args()
     if args.k <= 0:
@@ -36,7 +40,9 @@ def main():
         relevant = {str(value) for value in raw_relevant} if isinstance(raw_relevant, list) else {str(raw_relevant)}
         ranked_books = [
             str(value)
-            for value in search(item["question"], index, chunks, args.k)["book_id"]
+            for value in search(
+                item["question"], index, chunks, args.k, analyzer=args.analyzer
+            )["book_id"]
         ]
         found = set(ranked_books)
 
@@ -61,6 +67,7 @@ def main():
     print(f"Recall@{args.k}: {sum(recalls) / count:.3f}")
     print(f"MRR@{args.k}: {sum(reciprocal_ranks) / count:.3f}")
     print(f"nDCG@{args.k}: {sum(ndcgs) / count:.3f}")
+    print(f"Term analyzer: {args.analyzer}")
 
 
 if __name__ == "__main__":
