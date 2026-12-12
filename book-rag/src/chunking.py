@@ -1,4 +1,4 @@
-﻿"""Chia nội dung sách thành các đoạn và giữ metadata của sách."""
+﻿"""Split book text into overlapping chunks while retaining its metadata."""
 import pandas as pd
 
 from config import CHUNK_OVERLAP, CHUNK_SIZE, MIN_CHUNK_CHARS
@@ -7,9 +7,11 @@ from config import CHUNK_OVERLAP, CHUNK_SIZE, MIN_CHUNK_CHARS
 def chunk_text(text, size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
     if size <= 0 or overlap < 0 or overlap >= size:
         raise ValueError("Cần size > overlap >= 0")
-    text = str(text)
+    text = str(text).strip()
+    if not text:
+        return []
     step = size - overlap
-    return [text[i : i + size] for i in range(0, max(len(text) - overlap, 1), step)]
+    return [text[i:i + size] for i in range(0, max(len(text) - overlap, 1), step)]
 
 
 def chunk_books(books):
@@ -26,3 +28,4 @@ def chunk_books(books):
                 "text": text,
             })
     return pd.DataFrame(rows, columns=["book_id", "title", "author", "chunk_no", "text"])
+

@@ -1,6 +1,7 @@
 ﻿"""Hybrid retrieval over the library's indexed book chunks."""
 import math
 import re
+import unicodedata
 from collections import Counter
 
 import numpy as np
@@ -14,13 +15,24 @@ _BM25_INDEX = None
 
 TERM_ANALYZERS = ("syllable", "word", "hybrid")
 
+# A small editable list of Vietnamese function words. Polarity terms such as
+# "không" and "chưa" are intentionally kept because they can change meaning.
+VI_STOPWORDS = frozenset({
+    "các", "của", "để", "đến", "đó", "đây", "đã", "đang", "do", "khi",
+    "kia", "là", "mà", "mỗi", "một", "này", "nếu", "như", "những", "nọ",
+    "ở", "sau", "sẽ", "tại", "theo", "thì", "trên", "trong", "từ", "và",
+    "vẫn", "về", "với", "vừa", "ấy", "bởi", "bằng", "cả", "cho", "ngoài",
+})
+
 
 def _tokens(text, analyzer="syllable"):
     """Tokenize Vietnamese text as syllables, segmented words, or both."""
-    text = str(text).lower()
+    # NFC makes canonically equivalent Vietnamese strings use the same code
+    # points, whether their diacritics were entered precomposed or decomposed.
+    text = unicodedata.normalize("NFC", str(text)).casefold()
     syllables = re.findall(r"\w+", text, flags=re.UNICODE)
     if analyzer == "syllable":
-        return syllables
+        return [term for term in syllables if term not in VI_STOPWORDS]
     if analyzer not in TERM_ANALYZERS:
         raise ValueError(f"analyzer phải thuộc một trong: {', '.join(TERM_ANALYZERS)}")
 
@@ -32,10 +44,13 @@ def _tokens(text, analyzer="syllable"):
     segmented = word_tokenize(text, format="text")
     words = re.findall(r"[\w]+(?:_[\w]+)*", segmented, flags=re.UNICODE)
     if analyzer == "word":
-        return words
+        return [term for term in words if term not in VI_STOPWORDS]
     # Keep all syllables and add multi-syllable terms, without double-counting
     # single-syllable words that already occur in the syllable stream.
-    return syllables + [word for word in words if "_" in word]
+    return (
+        [term for term in syllables if term not in VI_STOPWORDS]
+        + [word for word in words if "_" in word and word not in VI_STOPWORDS]
+    )
 
 
 class _BM25:

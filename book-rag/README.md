@@ -54,7 +54,7 @@ python scripts/ask.py "tình bạn" --retrieve-only --analyzer hybrid
 - `word`: dùng từ sau khi tách bằng Underthesea, ví dụ `học_sinh`.
 - `hybrid`: dùng âm tiết và bổ sung term nhiều âm tiết như `học_sinh`.
 
-Mặc định là `syllable`. Analyzer chỉ thay đổi nhánh BM25; nhánh embedding và cách trộn hạng RRF giữ nguyên. Câu trả lời có thể dẫn nguồn dạng `[Nguồn 1]`; cuối phần trả lời sẽ có tên sách, tác giả và số đoạn để đối chiếu.
+Trước khi tách term, BM25 chuẩn hóa Unicode về NFC và chuyển chữ thường. Stopword được lọc bằng danh sách `VI_STOPWORDS` trong `src/search.py`; có thể chỉnh danh sách này theo tập dữ liệu. Các từ phủ định `không` và `chưa` được giữ lại. Mặc định analyzer là `syllable`. Analyzer và stopword chỉ thay đổi nhánh BM25; nhánh embedding và cách trộn hạng RRF giữ nguyên. Câu trả lời có thể dẫn nguồn dạng `[Nguồn 1]`; cuối phần trả lời sẽ có tên sách, tác giả và số đoạn để đối chiếu.
 
 ## Đánh giá truy xuất
 
